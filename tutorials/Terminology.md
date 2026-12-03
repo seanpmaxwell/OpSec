@@ -43,7 +43,7 @@ Three things worth knowing:
 - Because all traffic goes to the VPN's server, the ISP can usually tell that a VPN is in use, and often which one.
 - The VPN provider can see what the ISP no longer can, so trust is shifted rather than removed.
 
-> see [How does a VPN work](./How-does-a-VPN-work.md)
+> see [How does a VPN work](./how-does-a-vpn-work/Tutorial.md)
 
 #### Firewall
 A firewall is a filter between a user's device (or network) and the internet that blocks unwanted connections based on a set of rules (e.g., the Great Firewall of China blocks connections to the TOR network).
