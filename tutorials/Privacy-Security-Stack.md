@@ -6,9 +6,9 @@
 - **Mullvad Browser:** A privacy-focused browser designed to minimize tracking and fingerprinting. I use it for more privacy-sensitive browsing.
 
 ## Encrypting Folders
-- **Cryptomator**: Encrypt folders on macOS, windows, or linux. Unlike zipping tools, you do not have to delete the zipped/unzipped files/folders.
-- **peazip**: GUI tool for macOS, windows, and linux which can unzip password-protected rar5 files.
-- **VeraCrypt**: GUI tool which does unmounting on a separate partition so no leaked-data of local files/folders persist; however, it requires `sudo` privileges so will not work on tailsOS unless administrator access is enabled. 
+- **Cryptomator**: Encrypts folders on macOS, Windows, or Linux. Unlike zipping tools, you do not have to delete the zipped/unzipped files/folders.
+- **PeaZip**: GUI tool for macOS, Windows, and Linux which can unzip password-protected RAR5 files.
+- **VeraCrypt**: GUI tool that creates encrypted containers (a single file) or encrypts a whole partition or drive. When you unlock one, it appears as a normal drive, and files are encrypted and decrypted on the fly, so they are never stored unencrypted on the disk. (The operating system can still leave copies elsewhere, such as in temporary files.) Installing and running the VeraCrypt app needs administrator (`sudo`) access, which Tails turns off unless you set an administration password at startup. Tails can still open VeraCrypt volumes with its built-in **Unlock VeraCrypt Volumes** tool.
 
 ## VPN
 
@@ -20,10 +20,10 @@
 
 - **Whonix:** A privacy- and security-focused operating system based on Kicksecure (which is itself based on Debian). It is designed around two isolated virtual machines: Whonix-Gateway and Whonix-Workstation. The Gateway routes the Workstation's internet traffic through the Tor network. This architecture helps prevent the user's real IP address from being exposed, even if the Workstation is compromised.
 
-- **Tails OS:** An amnesic operating system designed to run from a USB drive. It leaves minimal traces on the computer after shutdown, provided it is used without persistent storage. While not particularly practical as a daily operating system, it is extremely useful when temporary, non-persistent sessions are needed. One example is securely transferring sensitive files (such as account recovery keys) from an online account to an encrypted USB drive.
+- **Tails:** An amnesic operating system designed to run from a USB drive. It leaves minimal traces on the computer after shutdown, provided it is used without persistent storage. While not particularly practical as a daily operating system, it is extremely useful when temporary, non-persistent sessions are needed. One example is securely transferring sensitive files (such as account recovery keys) from an online account to an encrypted USB drive.
 
 ## Laptops
-- **Thinkpad T430s**: The t430 was the last generation of Thinkpads to feature a physical Wifi toggle switch. 
+- **ThinkPad T430s**: The 30-series (T430, T430s, T530, X230) was the last generation of ThinkPads to have a physical Wi-Fi on/off switch. The T440 series dropped it.
 
 ## Office Suite (Email / Password Manager / File Sharing)
 

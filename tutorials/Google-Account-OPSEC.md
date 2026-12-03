@@ -1,6 +1,6 @@
 # How to Erase Your AI Conversations and Search History
 
-To make sure your AI conversations and related search histories are completely erased, clear them from **two distinct places** in your account. Deleting a conversation thread from an AI interface does not automatically wipe the underlying search log from your broader account history. [[1]](https://xtrusio.com/blog/google-ai-mode-history)
+To remove your AI conversations and related search history from your account, clear them from **two distinct places**. Deleting a conversation thread from an AI interface does not automatically wipe the underlying search log from your broader account history. [[1]](https://xtrusio.com/blog/google-ai-mode-history)
 
 ---
 
@@ -8,7 +8,9 @@ To make sure your AI conversations and related search histories are completely e
 
 Choose the workflow that matches the AI tool you want to wipe.
 
-### Google Gemini & Google AI Mode
+### Google Gemini
+
+> **Note:** Google AI Mode (the AI answers inside Google Search) is not part of Gemini. Its history is stored with your Search activity, so you clear it in Part 2.
 
 1. Go to the Google Gemini home page. [[1]](https://www.youtube.com/watch?v=_mqjI56ygd8)
 2. **Delete individual threads:** Hover over a chat title in the left sidebar, click the three dots (**⋯**), and select **Delete**. [[1]](https://www.youtube.com/watch?v=_mqjI56ygd8)
@@ -27,7 +29,7 @@ Choose the workflow that matches the AI tool you want to wipe.
 
 ## Part 2: Clear the Main Google Search History
 
-To fully purge any trace of AI queries or standard searches from Google's servers, remove the logs from your master account dashboard. [[1]](https://www.security.org/digital-safety/search-history/google/), [[2]](https://xtrusio.com/blog/google-ai-mode-history)
+To remove AI Mode queries and standard searches from your account, delete them from your main account dashboard. Google starts removing deleted activity right away, but it can take time to clear from its systems, and Google keeps some data longer for legal or security reasons. [[1]](https://www.security.org/digital-safety/search-history/google/), [[2]](https://xtrusio.com/blog/google-ai-mode-history)
 
 1. Go to **Google My Activity**. [[1]](https://www.youtube.com/watch?v=FxCD557QPlg)
 2. Click **Delete** (right below the "Search your activity" bar). [[1]](https://proton.me/blog/how-to-delete-google-search-history)
@@ -42,5 +44,5 @@ To fully purge any trace of AI queries or standard searches from Google's server
 
 To avoid repeating these steps manually, you can configure your accounts to stop tracking entirely.
 
-- **Turn off AI logging:** On your Google Gemini Activity Controls page, click the **Turn off** toggle next to **Gemini Apps Activity**. Select **Turn off and delete activity** to stop future tracking and clear past items at the same time. [[1]](https://www.youtube.com/watch?v=sRhjm0IxY90&t=27), [[2]](https://helpcenter.trendlife.com/en-us/article/tmka-13275/)
-- **Auto-delete search history:** On the main Google Activity Controls settings tab, find the **Auto-delete** toggle. You can set Google to automatically delete all search data older than 3 months. [[1]](https://proton.me/blog/how-to-delete-google-search-history), [[2]](https://www.security.org/digital-safety/search-history/google/)
+- **Turn off AI logging:** On your Gemini activity page, turn off **Keep Activity** (called **Gemini Apps Activity** before August 2025). Select **Turn off and delete activity** to stop saving future chats and clear past items at the same time. Even with it off, Google keeps each conversation for up to 72 hours to run the service. [[1]](https://www.youtube.com/watch?v=sRhjm0IxY90&t=27), [[2]](https://helpcenter.trendlife.com/en-us/article/tmka-13275/)
+- **Auto-delete search history:** On the main Google Activity Controls settings tab, open **Web & App Activity** and find the **Auto-delete** option. You can set Google to automatically delete activity older than 3, 18 or 36 months. 3 months is the shortest option. [[1]](https://proton.me/blog/how-to-delete-google-search-history), [[2]](https://www.security.org/digital-safety/search-history/google/)

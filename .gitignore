@@ -1,0 +1,45 @@
+# --- OS metadata ---
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# --- Editors / IDEs ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- AI assistant local config ---
+.claude/
+CLAUDE.local.md
+
+# --- Node (markdown linters, preview tools) ---
+node_modules/
+npm-debug.log*
+
+# --- Secrets: never commit these in a security repo ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+*.ovpn
+wireguard*.conf
+wg*.conf
+
+# --- Drafts / scratch ---
+drafts/
+*.tmp
+*.bak
+_tmp/
