@@ -1,4 +1,4 @@
-# OpSec
+# Operational Security
 
 Collection of tutorials for best operational security practices.
 
