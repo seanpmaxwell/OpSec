@@ -1,4 +1,4 @@
-# Installing Third-Party Apps on macOS (Version 27) Behind a Firewall (Using LuLu and iRightMouse)
+# Installing Third-Party Apps on macOS 27 Behind a Firewall (Using LuLu and iRightMouse)
 
 ## Introduction
 
