@@ -94,8 +94,9 @@ iRightMouse Pro adds its menu to Finder through something called a **File Provid
 
 1. Open **System Settings**.
 2. Go to **General**, then **Login Items & Extensions**.
-3. Click **File Provider**.
-4. Switch **iRightMouse Pro** on.
+3. Scroll down to **Extensions** -> **iRightMouse Pro**
+4. Click the "i" info icon
+3. Toggle **File Providers** to on.
 5. Click **Done**.
 
 ![File Providers window in System Settings with the iRightMouse Pro switch turned on](assets/file-providers-irightmouse-on.png)
