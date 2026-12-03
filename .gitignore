@@ -42,3 +42,4 @@ wg*.conf
 drafts/
 *.tmp
 *.bak
+_tmp/

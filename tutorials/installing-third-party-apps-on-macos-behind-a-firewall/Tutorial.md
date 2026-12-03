@@ -35,6 +35,8 @@ If they match exactly, you're good to go. If they don't, delete the file and dow
 
 > **Heads up:** Make sure you compare against the hash for the version you actually downloaded. Hashes for older versions won't match.
 
+> **Extra check:** After you install LuLu in Step 2, you can confirm Apple recognises it as signed by Objective-See. Run `spctl -a -vv /Applications/LuLu.app` in Terminal. The output should say `accepted` and name **Objective-See, LLC** as the developer.
+
 ## Step 2: Install and set up LuLu
 
 1. Double-click the LuLu `.dmg` file and run the installer inside.

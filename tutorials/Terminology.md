@@ -24,10 +24,10 @@ A company that provides a user with internet access (e.g., Xfinity).
 Maps a user-friendly name (e.g., google.com) to a server's IP address.
 
 #### PGP (Pretty Good Privacy)
-A standardization for encryption so a user can receive private messages. It consists of two keys: one public one private. The user shares the public one with the outside world and keeps the private one to themself. The public key encrypts the message by the party wanting to send, and only the private key can be used to decrypt the message. Side note: a few privacy-focused services (e.g., Proton Mail) use PGP and manage the user’s keys automatically, so that only the sender and recipient can read a message.
+An encryption program, standardized as OpenPGP, that lets a user receive private messages and sign their own. It uses two keys: one public, one private. The user shares the public key with the outside world and keeps the private key to themself. Anyone can encrypt a message with the public key, but only the private key can decrypt it. The private key can also sign a message, and anyone with the public key can check that the signature is genuine. Side note: some privacy-focused services (e.g., Proton Mail) use PGP and manage the user’s keys automatically. Messages between two Proton users, or to someone with a PGP key, are end-to-end encrypted so only the sender and recipient can read them. Mail to other addresses (e.g., Gmail) is not end-to-end encrypted unless you use Proton's password-protected email feature.
 
 #### Malware
-Malware (short for “malicious software”) is any software designed to harm, spy on, or take control of a device without the owner’s consent (e.g. trojans, spyware, ransomware). Side note: viruses are malware which spread by copying themselves into other files are less common today. 
+Malware (short for “malicious software”) is any software designed to harm, spy on, or take control of a device without the owner’s consent (e.g. trojans, spyware, ransomware). Side note: viruses, which are malware that spread by copying themselves into other files, are less common today.
 
 #### Firmware
 Software which exists below the operating system (e.g. BIOS/UEFI). Firmware is attacked less often than ordinary software because attacks must be tailored to specific hardware, but malware that does infect it is especially dangerous: it is hard to detect and can survive reinstalling the operating system.
@@ -46,7 +46,7 @@ Three things worth knowing:
 > see [How does a VPN work](./how-does-a-vpn-work/Tutorial.md)
 
 #### Firewall
-A firewall is a filter between a user's device (or network) and the internet that blocks unwanted connections based on a set of rules (e.g., the Great Firewall of China blocks connections to the TOR network).
+A firewall is a filter between a user's device (or network) and the internet that blocks unwanted connections based on a set of rules (e.g., the Great Firewall of China blocks connections to the Tor network).
 
 #### Sandbox
-A isolated environment (often built into an operating system, browser, or app) where a program can run without being able to affect the rest of your device. For example, `flatpak --unshare=network vlc` runs VLC media player without allowing it to have any internet acces.
+An isolated environment (often built into an operating system, browser, or app) where a program can run without being able to affect the rest of your device. For example, on Linux, `flatpak run --unshare=network org.videolan.VLC` runs VLC media player without any internet access.

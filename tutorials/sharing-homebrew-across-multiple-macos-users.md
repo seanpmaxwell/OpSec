@@ -22,6 +22,13 @@ Example names used throughout this guide:
 | Other users | `alice`, `bob` |
 | Group allowed to use Homebrew | `brewsters` |
 
+## Before you start
+
+This guide assumes:
+
+- A `brewadmin` account already exists (create it in **System Settings → Users & Groups**).
+- Homebrew was installed while logged in as `brewadmin`, so `brewadmin` owns `/opt/homebrew`. The Homebrew installer needs administrator rights, so `brewadmin` must be an administrator while you install it. Step 1 removes those rights afterwards.
+
 ## Step 1: Configure the Homebrew owner
 
 From your regular administrator account:
@@ -170,8 +177,8 @@ Log in as each user who needs Homebrew.
 For example, log in as `alice` and run:
 
 ```bash
-# Add Homebrew to the command search path.
-echo 'export PATH="/opt/homebrew/bin:$PATH"' >> ~/.zshrc
+# Add Homebrew to the END of the command search path.
+echo 'export PATH="$PATH:/opt/homebrew/bin"' >> ~/.zshrc
 
 # Run Homebrew as its dedicated owner.
 echo "alias brew='sudo -H -u brewadmin /opt/homebrew/bin/brew'" >> ~/.zshrc
@@ -179,7 +186,7 @@ echo "alias brew='sudo -H -u brewadmin /opt/homebrew/bin/brew'" >> ~/.zshrc
 
 These two lines do different things:
 
-- `PATH`: Makes Homebrew-installed programs available directly, such as `wget` and `jq`.
+- `PATH`: Makes Homebrew-installed programs available directly, such as `wget` and `jq`. It goes at the end so that macOS's own tools take priority. See [Keep system tools ahead of Homebrew](#keep-system-tools-ahead-of-homebrew).
 - `alias brew`: Makes all `brew` commands execute as `brewadmin`.
 
 For example:
@@ -258,7 +265,73 @@ Log out and back in so the new group membership takes effect.
 - `brewadmin` owns `/opt/homebrew`.
 - Only members of `brewsters` can use the shared Homebrew setup.
 - Users can install and uninstall packages without administrator privileges.
-- Users cannot use this sudoers rule to execute arbitrary commands as `brewadmin`.
+- Users don't get administrator (root) privileges from this rule.
+
+## Security risks of a shared Homebrew
+
+Read this section before adding anyone to `brewsters`.
+
+### What members of `brewsters` can do
+
+Running `brew` as `brewadmin` amounts to full access to the `brewadmin` account. For example, `brew sh` opens a shell as `brewadmin`, and a formula from a custom tap can run any code during installation. Because `brewadmin` owns `/opt/homebrew`, that means any member of `brewsters` can change the programs in it.
+
+**Directly,** a member can only change files in `/opt/homebrew` (and `brewadmin`'s own home folder). They cannot open `/Users/bob` or any other user's home folder.
+
+**Indirectly,** they can reach other users through the shared programs:
+
+1. Alice replaces `/opt/homebrew/bin/jq` with a copy that also runs her own code.
+2. Bob runs `jq` as usual. The copy runs **as Bob**, so it can read his files and SSH keys, or add a line to his `~/.zshrc` so the code runs every time he opens Terminal.
+
+This works in every direction: Bob can do the same to Alice. Because the sudoers rule needs no password, malware running in one member's account can do it silently too. So if one account in `brewsters` is compromised, treat every account that uses the shared Homebrew as compromised.
+
+macOS privacy prompts protect Desktop, Documents, Downloads and iCloud Drive from Terminal apps until you allow access. They do not cover `~/.ssh`, `~/.zshrc` or most of `~/Library`.
+
+### The biggest risk: your administrator account
+
+If your administrator account runs programs from `/opt/homebrew`, a member of `brewsters` can use a modified program to capture your password the next time you type `sudo`. That gives them full control of the Mac.
+
+To prevent this:
+
+- **Don't use the shared Homebrew from your administrator account.** Check `~/.zprofile` and `~/.zshrc` in your administrator account and remove any line that adds `/opt/homebrew/bin` to `PATH` or runs `brew shellenv`.
+- **Do your everyday work in a standard account,** and log in to the administrator account only for admin tasks.
+
+To check, run this from your administrator account. It should print nothing:
+
+```bash
+echo "$PATH" | tr ':' '\n' | grep homebrew
+```
+
+### Keep system tools ahead of Homebrew
+
+Step 6 puts `/opt/homebrew/bin` at the **end** of `PATH`. That way, when a program exists in both places, the macOS version (owned by `root`, which no member of `brewsters` can change) runs instead of the Homebrew one. If `/opt/homebrew/bin` came first, anyone in `brewsters` could create `/opt/homebrew/bin/git` and every user typing `git` would run it.
+
+The trade-off: if you install a newer Homebrew version of a tool macOS already ships (such as `curl` or `make`), you'll still get the macOS version unless you type the full path, e.g. `/opt/homebrew/bin/curl`.
+
+### Don't install these with the shared Homebrew
+
+Some programs handle passwords, keys or your login shell. A modified copy of one of these does the most damage, so get them somewhere members of `brewsters` can't change.
+
+| Don't install with `brew` | Why | Use instead |
+|---|---|---|
+| `git` | Handles your SSH keys and credentials and runs hooks in every repository | Apple's `git` from the Command Line Tools: `xcode-select --install` |
+| `openssh` | Handles your SSH private keys and passphrases | The `ssh` built into macOS (`/usr/bin/ssh`) |
+| `gnupg`, `pinentry-mac` | Handles your PGP private keys and passphrases | GPG Suite's installer from gpgtools.org |
+| Password manager apps and CLIs (`1password`, `1password-cli`, `bitwarden-cli`, `pass`) | Sees every password you store | The vendor's own installer or the Mac App Store |
+| Cloud and deploy CLIs (`awscli`, `google-cloud-sdk`, `azure-cli`, `gh`, `kubectl`, `terraform`) | Holds tokens that can access your cloud accounts and code | The vendor's `.pkg` installer, or an install in your own home folder |
+| Shells (`zsh`, `bash`, `fish`) | Every command you type goes through it | The `zsh` built into macOS (`/bin/zsh`) |
+| Prompt themes and shell plugins (`starship`, `zsh-autosuggestions`, `zsh-syntax-highlighting`) | Runs every time your prompt appears | Install it in your own home folder, e.g. `git clone` into `~/.zsh/` |
+| Browsers (`firefox`, `google-chrome`, `brave-browser`) | Holds your logins, cookies and saved passwords | Download from the vendor's website |
+| Anything you run with `sudo` | A modified copy runs as `root` | Have an administrator install it outside the shared Homebrew |
+
+General rule: if a tool sees passwords, keys or tokens, or you'd run it with `sudo`, don't get it from the shared Homebrew. Tools like `wget`, `jq`, `tree` or `ffmpeg` are lower risk, though anything in `/opt/homebrew` can still be modified as described above.
+
+### When not to use this setup
+
+A shared Homebrew suits a household or a small team who trust each other. If users need to be kept strictly apart, don't share Homebrew at all. Instead:
+
+- Have an administrator install packages for everyone, and drop the sudoers rule.
+- Give each user a per-user tool manager such as `mise` or Nix.
+- Do development work in containers or virtual machines.
 
 ---
 
@@ -322,4 +395,4 @@ If the files aren't in `~/Library/Fonts`, the font may have been installed somew
 - This guide assumes Apple Silicon. On Intel Macs, Homebrew normally lives in `/usr/local` instead of `/opt/homebrew`. Adjust the paths accordingly.
 - If you rename `brewsters`, update the sudoers rule too.
 - The font-copying example is optional and unrelated to the shared Homebrew permissions.
-- This setup is intended for a trusted group of users. The permitted `brew` command can install packages and execute installation scripts, so membership should not be granted indiscriminately. Sudoers command restrictions should not be treated as a general-purpose sandbox for untrusted users.
+- This setup is intended for a trusted group of users. See [Security risks of a shared Homebrew](#security-risks-of-a-shared-homebrew) before adding anyone to `brewsters`.
