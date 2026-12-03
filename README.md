@@ -9,7 +9,7 @@ Collection of tutorials for best operational security practices.
 
 ## Tools
 
-- [Privacy and Security Tech Stack](./tutorials/Privacy-Security-Stack.md): the browsers, apps and services I use
+- [Privacy and Security Tech Stack](./tutorials/Privacy-n-Security-Stack.md): the browsers, apps and services I use
 
 ## Accounts
 
@@ -17,12 +17,12 @@ Collection of tutorials for best operational security practices.
 
 ## Windows
 
-- [Windows 11 OpSec](./tutorials/Win11-OpSec.md): keeping a Windows 11 machine from being discoverable on a local network
+- [Windows 11 OpSec](./tutorials/win/stopping-a-windows-11-machine-from-being-discoverable-on-a-local-network.md): keeping a Windows 11 machine from being discoverable on a local network
 
 ## macOS
 
-- [Installing Third-Party Apps Behind a Firewall](./tutorials/installing-third-party-apps-on-macos-behind-a-firewall/Tutorial.md): using LuLu to watch and block what a new app does online
-- [Sharing Homebrew Across Multiple macOS Users](./tutorials/sharing-homebrew-across-multiple-macos-users.md): one admin account manages Homebrew, other users install packages without admin rights
+- [Installing Third-Party Apps Behind a Firewall](./tutorials/macOS/installing-third-party-apps-on-macos-behind-a-firewall/Tutorial.md): using LuLu to watch and block what a new app does online
+- [Sharing Homebrew Across Multiple macOS Users](./tutorials/macOS/sharing-homebrew-across-multiple-macos-users.md): one admin account manages Homebrew, other users install packages without admin rights
 
 ## Repository layout
 
