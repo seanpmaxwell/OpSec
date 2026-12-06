@@ -9,6 +9,7 @@
 
 
 ## Encrypting Folders
+
 - **Cryptomator**: Encrypts folders on macOS, Windows, or Linux. Unlike zipping tools, you do not have to delete the zipped/unzipped files/folders.
 - **PeaZip**: GUI tool for macOS, Windows, and Linux which can unzip password-protected RAR5 files.
 - **VeraCrypt**: GUI tool that creates encrypted containers (a single file) or encrypts a whole partition or drive. When you unlock one, it appears as a normal drive, and files are encrypted and decrypted on the fly, so they are never stored unencrypted on the disk. (The operating system can still leave copies elsewhere, such as in temporary files.) Installing and running the VeraCrypt app needs administrator (`sudo`) access, which Tails turns off unless you set an administration password at startup. Tails can still open VeraCrypt volumes with its built-in **Unlock VeraCrypt Volumes** tool.
@@ -45,3 +46,6 @@
 ## Upcoming
 
 - **Self-hosted OnionShare server:** Planning to build a self-hosted file-sharing server using a Raspberry Pi 5 and an external 24 TB hard drive.
+
+## Communications
+- **pulsarchat.space:** A lightweight, no-account WebRTC browser chat where you create a room, share a code, and chat directly between browsers with no message storage.
