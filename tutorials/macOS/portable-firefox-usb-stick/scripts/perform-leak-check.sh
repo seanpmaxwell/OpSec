@@ -14,8 +14,15 @@ if [ ! -f "$marker" ]; then
   exit 1
 fi
 [ -d "$XDG_RUNTIME_DIR/portable-firefox" ] && echo "!! RAM profile still present: $XDG_RUNTIME_DIR/portable-firefox"
-find ~ /tmp /var/tmp -xdev -newer "$marker" -type f 2>/dev/null | grep -v "^$XDG_RUNTIME_DIR"
-# Crash dumps: systemd-coredump (Fedora, Arch...), and Ubuntu's apport (both folders)
-ls /var/lib/systemd/coredump/ /var/crash/ /var/lib/apport/coredump/ 2>/dev/null | grep -i firefox \
-  && echo "!! Firefox crash dump found (see above)"
+echo "== Files changed since the marker (home, /tmp, /var/tmp):"
+find ~ /tmp /var/tmp -xdev -newer "$marker" -type f 2>/dev/null
+# Crash dumps: systemd-coredump (Fedora, Arch...) and Ubuntu's apport. No name filter:
+# Firefox's content processes (which hold page data) are named e.g. "Isolated Web Co".
+echo "== New crash dumps (if any):"
+dumps="$(find /var/lib/systemd/coredump /var/crash /var/lib/apport/coredump \
+           -newer "$marker" -type f 2>/dev/null)"
+if [ -n "$dumps" ]; then
+  echo "$dumps"
+  echo "!! Crash dumps were written during the test (see above)"
+fi
 echo "leak check done"

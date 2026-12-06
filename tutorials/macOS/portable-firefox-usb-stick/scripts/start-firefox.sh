@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # start-firefox.sh - portable Firefox with an encrypted profile (Linux)
 # Unlocks the profile into RAM, runs Firefox, re-encrypts to the stick and wipes RAM on close.
+#
+#   bash start-firefox.sh                       normal use (the first run creates the vault)
+#   bash start-firefox.sh --change-passphrase   new passphrase, same key
+#   bash start-firefox.sh --restore-backup      go back to the previous save
 set -uo pipefail
 umask 077
 ulimit -c 0   # no crash dumps: they would copy cookies/sessions from RAM to the host's disk
@@ -8,6 +12,7 @@ ulimit -c 0   # no crash dumps: they would copy cookies/sessions from RAM to the
 # ---------- Paths (everything is relative to this script's folder) ----------
 STICK="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 AGE="$STICK/bin/age"
+AGE_KEYGEN="$STICK/bin/age-keygen"
 FIREFOX="$STICK/firefox/firefox"
 USERJS="$STICK/user.js"
 DOWNLOADS="$STICK/Downloads"
@@ -18,15 +23,71 @@ SNAP="$VAULT/profile.tar.age"
 INUSE="$VAULT/.in-use"
 WORK="${XDG_RUNTIME_DIR:-/nonexistent}/portable-firefox"
 PROFILE="$WORK/profile"
+TMPKEYDIR=""
+TMPKEY=""
 
 say() { printf '\n>> %s\n' "$*"; }
 die() { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
+
+# A decrypted private key only ever exists in the RAM folder, and only for a moment.
+cleanup_tmpkey() { [ -n "$TMPKEYDIR" ] && rm -rf "$TMPKEYDIR"; TMPKEYDIR=""; TMPKEY=""; }
+trap cleanup_tmpkey EXIT
+new_tmpkey() {
+  TMPKEYDIR="$(mktemp -d "$XDG_RUNTIME_DIR/portable-firefox-key.XXXXXX")" \
+    || die "Cannot create a folder in $XDG_RUNTIME_DIR"
+  TMPKEY="$TMPKEYDIR/key"
+}
 
 firefox_running() {
   command -v pgrep >/dev/null && pgrep -u "$(id -u)" -f -- "$PROFILE" >/dev/null
 }
 
 wipe_ram() { rm -rf "$WORK"; }
+
+create_vault() {
+  # First run: make a key pair. The private key is saved encrypted with your passphrase
+  # (key.age); the public key (recipient.txt) lets the launcher save without asking.
+  [ -e "$AGE_KEYGEN" ] || die "Missing: $AGE_KEYGEN"
+  mkdir -p "$VAULT" || die "Cannot create $VAULT"
+  say "First run: creating your vault."
+  echo "Choose a passphrase. It protects your profile if the stick is lost."
+  echo "It CANNOT be recovered: if you forget it, you start again with an empty profile."
+  echo "(Leave it empty and age will generate a strong one and print it: write it down.)"
+  new_tmpkey
+  "$AGE_KEYGEN" -o "$TMPKEY" 2>/dev/null || die "age-keygen failed."
+  "$AGE_KEYGEN" -y "$TMPKEY" > "$RECIPIENTS.new" || die "Could not derive the public key."
+  "$AGE" -p -o "$KEY.new" "$TMPKEY" || { rm -f "$KEY.new" "$RECIPIENTS.new"; die "Vault not created."; }
+  cleanup_tmpkey
+  mv -f "$RECIPIENTS.new" "$RECIPIENTS" && mv -f "$KEY.new" "$KEY" && sync \
+    || die "Could not write the vault to the stick."
+  echo "Vault created."
+}
+
+change_passphrase() {
+  [ -f "$KEY" ] || die "No vault yet. Run the launcher once to create it."
+  say "Changing the passphrase. Enter the CURRENT passphrase:"
+  new_tmpkey
+  "$AGE" -d -o "$TMPKEY" "$KEY" || die "Wrong passphrase. Nothing changed."
+  say "Now choose the NEW passphrase:"
+  "$AGE" -p -o "$KEY.new" "$TMPKEY" || { rm -f "$KEY.new"; die "Nothing changed."; }
+  cleanup_tmpkey
+  mv -f "$KEY.new" "$KEY" && sync || die "Could not write $KEY"
+  say "Passphrase changed."
+  echo "Old copies of key.age (backups) still open with the OLD passphrase, and the key"
+  echo "itself is unchanged. If the old passphrase was exposed, start a new vault instead (README)."
+}
+
+restore_backup() {
+  [ -f "$SNAP.bak" ] || die "No backup ($SNAP.bak) on the stick."
+  if [ -f "$SNAP" ]; then
+    local damaged
+    damaged="$SNAP.damaged-$(date +%Y%m%d-%H%M%S)"
+    mv -f "$SNAP" "$damaged" || die "Could not move the current save aside."
+    echo "Current save kept as: $damaged"
+  fi
+  cp -f "$SNAP.bak" "$SNAP" && sync || die "Could not restore the backup."
+  say "Restored the previous save. Run the launcher normally to use it."
+}
 
 clean_thumbnails() {
   # Opening a download (or browsing Downloads/ in the file manager) makes the desktop's
@@ -63,13 +124,23 @@ save_profile() {
 # ---------- 1. Checks ----------
 [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -d "$XDG_RUNTIME_DIR" ] && [ -w "$XDG_RUNTIME_DIR" ] \
   || die "No private RAM folder (XDG_RUNTIME_DIR). Log in to a normal desktop session."
-[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] \
-  || die "No graphical desktop found. Run this from a terminal on the desktop."
-for f in "$AGE" "$FIREFOX" "$KEY" "$RECIPIENTS" "$USERJS"; do
-  [ -e "$f" ] || die "Missing: $f"
-done
+[ -e "$AGE" ] || die "Missing: $AGE"
 "$AGE" --version >/dev/null 2>&1 \
   || die "Cannot run programs from the stick (mounted 'noexec'?). See README."
+
+case "${1:-}" in
+  "") ;;
+  --change-passphrase) change_passphrase; exit 0 ;;
+  --restore-backup)    restore_backup; exit 0 ;;
+  -h|--help) sed -n '2,7p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  *) die "Unknown option: $1 (try --help)" ;;
+esac
+
+[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] \
+  || die "No graphical desktop found. Run this from a terminal on the desktop."
+for f in "$FIREFOX" "$USERJS"; do
+  [ -e "$f" ] || die "Missing: $f"
+done
 command -v pgrep >/dev/null \
   || echo "Note: 'pgrep' not found - can't detect Firefox restarting itself after an update."
 # Swap on disk can receive pieces of the RAM profile if memory runs low. zram is RAM, so it's fine.
@@ -80,12 +151,27 @@ if [ -n "$diskswap" ]; then
   echo "         Don't hibernate this computer while Firefox is open."
 fi
 
-# ---------- 2. Leftovers from a session that didn't close cleanly ----------
+# ---------- 2. Vault: create on first run ----------
+if [ ! -f "$KEY" ]; then
+  [ -f "$SNAP" ] && die "$KEY is missing but a saved profile exists. Restore vault/ from a backup."
+  create_vault
+elif [ ! -s "$RECIPIENTS" ]; then
+  say "recipient.txt is missing - rebuilding it from key.age (enter your passphrase):"
+  "$AGE" -d "$KEY" | "$AGE_KEYGEN" -y > "$RECIPIENTS.new" && [ -s "$RECIPIENTS.new" ] \
+    && mv -f "$RECIPIENTS.new" "$RECIPIENTS" || { rm -f "$RECIPIENTS.new"; die "Could not rebuild recipient.txt."; }
+fi
+
+# ---------- 3. Leftovers from a session that didn't close cleanly ----------
 if [ -d "$WORK" ]; then
   oldpid="$(cat "$WORK/launcher.pid" 2>/dev/null || true)"
   if { [ -n "$oldpid" ] && kill -0 "$oldpid" 2>/dev/null; } || firefox_running; then
     die "The portable Firefox is already running. Close it first."
   fi
+fi
+if [ -d "$WORK" ] && [ ! -d "$PROFILE" ]; then
+  wipe_ram   # stopped before a profile was unlocked (e.g. Ctrl+C at the passphrase): nothing to save
+fi
+if [ -d "$WORK" ]; then
   echo "An unsaved profile from an earlier session is still in RAM on this computer."
   read -rp "[s]ave it to the stick, [d]iscard it, or [q]uit? " ans
   case "$ans" in
@@ -99,7 +185,7 @@ elif [ -f "$INUSE" ]; then
   echo "      Using the last saved profile; changes from that session are lost."
 fi
 
-# ---------- 3. Unlock the profile into RAM ----------
+# ---------- 4. Unlock the profile into RAM ----------
 mkdir -p "$WORK" || die "Cannot create $WORK"
 echo $$ > "$WORK/launcher.pid"
 if [ -f "$SNAP" ]; then
@@ -110,14 +196,16 @@ if [ -f "$SNAP" ]; then
     rm -rf "$PROFILE"
     echo "Unlock failed (wrong passphrase, or the file is damaged)."
   done
-  [ -n "$ok" ] || { wipe_ram; die "Could not unlock. If the passphrase is right, see README: restore profile.tar.age.bak."; }
+  [ -n "$ok" ] || { wipe_ram; die "Could not unlock. If the passphrase is right, run: bash start-firefox.sh --restore-backup"; }
 else
-  say "No saved profile yet - creating a new one. Log in, then close Firefox to save."
+  say "No saved profile yet - starting a new one. Log in to your sites, then close Firefox to save."
+  echo "Note: Firefox's password manager is OFF; you stay logged in through cookies."
+  echo "      To use it, set signon.rememberSignons to true in user.js on the stick."
   mkdir -p "$PROFILE"
 fi
 echo "$(uname -n), started $(date '+%Y-%m-%d %H:%M')" > "$INUSE"
 
-# ---------- 4. Settings and private folders, then run Firefox ----------
+# ---------- 5. Settings and private folders, then run Firefox ----------
 mkdir -p "$WORK"/{home,cache,config,data,state,tmp} "$DOWNLOADS"
 cp "$USERJS" "$PROFILE/user.js"
 printf 'user_pref("browser.download.dir", "%s");\n' "$DOWNLOADS" >> "$PROFILE/user.js"
@@ -137,7 +225,7 @@ while firefox_running; do sleep 2; done
 trap - INT HUP
 clean_thumbnails
 
-# ---------- 5. Re-encrypt to the stick, wipe RAM ----------
+# ---------- 6. Re-encrypt to the stick, wipe RAM ----------
 say "Firefox closed - encrypting profile to the stick..."
 if save_profile; then
   wipe_ram
