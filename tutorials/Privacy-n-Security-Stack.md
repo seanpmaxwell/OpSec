@@ -1,14 +1,18 @@
 # Privacy & Security Tech Stack
 
+
 ## Browsers
 
-- **Brave:** A privacy-focused browser that I use as my primary browser.
+- **Brave:** A privacy-focused browser that I use as my primary browser. It allows you to create containers, which isolate browser data from each other.
+  - To create a container, navigate to `brave://settings/braveContent`. There are 4 containers by default, edit/create as needed.
 - **Mullvad Browser:** A privacy-focused browser designed to minimize tracking and fingerprinting. I use it for more privacy-sensitive browsing.
+
 
 ## Encrypting Folders
 - **Cryptomator**: Encrypts folders on macOS, Windows, or Linux. Unlike zipping tools, you do not have to delete the zipped/unzipped files/folders.
 - **PeaZip**: GUI tool for macOS, Windows, and Linux which can unzip password-protected RAR5 files.
 - **VeraCrypt**: GUI tool that creates encrypted containers (a single file) or encrypts a whole partition or drive. When you unlock one, it appears as a normal drive, and files are encrypted and decrypted on the fly, so they are never stored unencrypted on the disk. (The operating system can still leave copies elsewhere, such as in temporary files.) Installing and running the VeraCrypt app needs administrator (`sudo`) access, which Tails turns off unless you set an administration password at startup. Tails can still open VeraCrypt volumes with its built-in **Unlock VeraCrypt Volumes** tool.
+
 
 ## VPN
 
@@ -22,16 +26,21 @@
 
 - **Tails:** An amnesic operating system designed to run from a USB drive. It leaves minimal traces on the computer after shutdown, provided it is used without persistent storage. While not particularly practical as a daily operating system, it is extremely useful when temporary, non-persistent sessions are needed. One example is securely transferring sensitive files (such as account recovery keys) from an online account to an encrypted USB drive.
 
+
 ## Laptops
+
 - **ThinkPad T430s**: The 30-series (T430, T430s, T530, X230) was the last generation of ThinkPads to have a physical Wi-Fi on/off switch. The T440 series dropped it.
+
 
 ## Office Suite (Email / Password Manager / File Sharing)
 
 - **Proton:** A suite of privacy- and security-focused online services, including Proton Mail, Proton Pass, Proton Drive, and Proton VPN. Proton AG is headquartered in Switzerland, and its services are subject to Swiss law and applicable privacy regulations.
 
+
 ## AI / LLMs
 
 - **Venice AI:** A privacy-focused, multi-model AI platform offering a wide selection of language models and other generative AI tools. It also offers access to Pro features through staking Venice tokens (VVV). Staking at least 100 VVV currently qualifies users for Pro features, providing an alternative to a conventional recurring subscription. Note: this benefit is subject to change at Venice's discretion.
+
 
 ## Upcoming
 
