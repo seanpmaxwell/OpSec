@@ -38,7 +38,7 @@ Do both if you can. If you have to pick one, A is simpler and more realistic.
 
 ### B. VM and fake stick (Mac)
 
-**1. Build the VM.** Follow [Creating an Xubuntu VM in QEMU](https://github.com/seanpmaxwell/OS-n-Hardware/blob/main/macOS/single-pg-tutorials/creating-an-xubuntu-vm-in-qemu.md) (Intel and Apple-silicon Macs). For this project:
+**1. Build the VM.** Follow [Creating an Xubuntu VM in QEMU](https://github.com/seanpmaxwell/OS-n-Hardware/blob/main/macOS/single-pg-tutorials/qemu--creating-an-xubuntu-vm-in.md) (Intel and Apple-silicon Macs). For this project:
 - Install a normal desktop and **don't enable disk encryption**. Most borrowed computers don't have it, and you want to see what lands on an ordinary disk.
 - **Emulate an Intel PC** (`qemu-system-x86_64`), even on Apple silicon. The stick holds Intel builds, and only emulation tests those exact binaries. It's slow; a native ARM VM would test only the scripts.
 - Inside the VM, install the clipboard helper: `sudo apt install spice-vdagent`.
